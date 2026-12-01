@@ -4,7 +4,7 @@
     {
       "name": "dhimans",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["C:/Users/desktop/Desktop/Bussiness Type Sh1t/Sites-BussType/dhimans/.claude/servir.js", "C:/Users/desktop/Desktop/Bussiness Type Sh1t/Sites-BussType/dhimans", "5173"],
+      "runtimeArgs": ["C:/Users/sebyt/Desktop/Projetos/Bussiness Type Sh1t/Sites-BussType/dhimans/.claude/servir.js", "C:/Users/sebyt/Desktop/Projetos/Bussiness Type Sh1t/Sites-BussType/dhimans", "5173"],
       "port": 5173
     }
   ]

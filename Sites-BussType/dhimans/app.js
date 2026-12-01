@@ -28,12 +28,21 @@
     sans: '"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif',
     serifa: '"Source Serif 4", Georgia, "Times New Roman", serif'
   };
+  // Títulos: letra condensada de letreiro com "sem serifa"; a própria serifa com "com serifa"
+  var TITULOS = {
+    sans: { letra: '"Big Shoulders Display", "Arial Narrow", sans-serif', peso: 800, escala: 1 },
+    serifa: { letra: '"Source Serif 4", Georgia, serif', peso: 600, escala: 0.68 }
+  };
   function tema() {
     var t = D().theme, r = document.documentElement.style;
+    var ti = TITULOS[t.letra] || TITULOS.sans;
     r.setProperty("--destaque", t.destaque);
     r.setProperty("--fundo", t.fundo);
     r.setProperty("--raio", t.cantos === "suaves" ? "10px" : "2px");
     r.setProperty("--letra", LETRAS[t.letra] || LETRAS.sans);
+    r.setProperty("--titulo", ti.letra);
+    r.setProperty("--titulo-peso", ti.peso);
+    r.setProperty("--titulo-escala", ti.escala);
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.content = t.fundo;
   }
@@ -101,7 +110,9 @@
     var h = D().hero || {}, tem = !!h.image;
     $("abertura-grid").classList.toggle("sem-capa", !tem && !site.editar);
     $("capa").hidden = !tem && !site.editar;
-    var foto = tem ? img(h.image, h.focus, S.filtroCSS(h.filter), "Foto do restaurante", "capa-img") : "";
+    // A capa é a primeira coisa que se vê: carrega logo, sem esperar pelo scroll
+    var foto = tem ? img(h.image, h.focus, S.filtroCSS(h.filter), "Foto do restaurante", "capa-img")
+      .replace('loading="lazy"', 'loading="eager" fetchpriority="high"') : "";
     $("capa").innerHTML = site.editar
       ? fotoEditavel("capa", foto, tem ? "Trocar foto de capa" : "Adicionar foto de capa", tem ? "" : "vazia")
       : foto;
@@ -372,9 +383,42 @@
     if (site.onRender) site.onRender();
   }
 
+  /* ---------- Entrada: o estore sobe e o título entra palavra a palavra ---------- */
+  function entrada() {
+    var html = document.documentElement;
+    if (!window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var h = $("titulo"), i = 0;
+    h.innerHTML = h.textContent.trim().split(/\s+/).map(function (p) {
+      return '<span class="pal"><span style="--i:' + (i++) + '">' + esc(p) + "</span></span>";
+    }).join(" ");
+    // Espera pela letra dos títulos e pela foto de capa (no máximo 0,9 s),
+    // para o título não mudar de forma a meio e o estore não subir sobre um espaço vazio
+    html.classList.add("entrada-espera");
+    var comecou = false;
+    function comecar() {
+      if (comecou) return;
+      comecou = true;
+      html.classList.remove("entrada-espera");
+      html.classList.add("entrada");
+      setTimeout(function () {
+        html.classList.remove("entrada");
+        h.textContent = caminho(h.dataset.ed); // volta a texto simples
+      }, 3200);
+    }
+    var foto = document.querySelector(".capa-img");
+    var letra = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    var imagem = !foto || foto.complete ? Promise.resolve() : new Promise(function (ok) {
+      foto.addEventListener("load", ok);
+      foto.addEventListener("error", ok);
+    });
+    Promise.all([letra, imagem]).then(comecar);
+    setTimeout(comecar, 900);
+  }
+
   /* ---------- Arranque ---------- */
   var querEditar = /[?&]editar\b/.test(location.search);
   if (querEditar) {
+    document.documentElement.classList.add("modo-editar");
     var entrou = false;
     try { entrou = sessionStorage.getItem("dh-painel") === "ok"; } catch (e) {}
     if (!entrou) { location.replace("painel/index.html"); return; }
@@ -387,6 +431,7 @@
     document.body.appendChild(js); // o editor desenha a página quando estiver pronto
   } else {
     render();
+    entrada();
     horasLevantar();
     setInterval(function () { cabecalho(); textos(); }, 60000);
     // Quando o dono publica alterações noutro separador, o site atualiza-se sozinho
