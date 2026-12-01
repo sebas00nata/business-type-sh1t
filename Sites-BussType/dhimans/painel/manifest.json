@@ -1,0 +1,10 @@
+{
+  "name": "Painel Dhiman's",
+  "short_name": "Dhiman's",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1D1C1A",
+  "theme_color": "#1D1C1A",
+  "lang": "pt-PT",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

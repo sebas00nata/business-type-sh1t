@@ -1,0 +1,397 @@
+/* Dhiman's — site público.
+   Desenha tudo a partir dos dados (data/store.js). Com ?editar e sessão do painel,
+   carrega também o modo edição (editor.js), que muda os mesmos dados e volta a desenhar. */
+(function () {
+  var S = window.DhimansStore;
+  var $ = function (id) { return document.getElementById(id); };
+  var site = window.DhimansSite = {
+    S: S, data: S.load(), editar: false, carrinho: [],
+    render: render, onRender: null, esc: esc, colunas: colunas, cabeca: cabeca, nomeCompleto: nomeCompleto
+  };
+  function D() { return site.data; }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function caminho(path) {
+    var p = path.split(":");
+    if (p[0] === "cat") { var c = D().categories.find(function (x) { return x.id === p[1]; }); return c ? c[p[2]] : ""; }
+    if (p[0] === "item") { var i = D().items.find(function (x) { return x.id === p[1]; }); return i ? i[p[2]] : ""; }
+    return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, D());
+  }
+  site.caminho = caminho;
+
+  /* ---------- Aspeto escolhido pelo dono ---------- */
+  var LETRAS = {
+    sans: '"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif',
+    serifa: '"Source Serif 4", Georgia, "Times New Roman", serif'
+  };
+  function tema() {
+    var t = D().theme, r = document.documentElement.style;
+    r.setProperty("--destaque", t.destaque);
+    r.setProperty("--fundo", t.fundo);
+    r.setProperty("--raio", t.cantos === "suaves" ? "10px" : "2px");
+    r.setProperty("--letra", LETRAS[t.letra] || LETRAS.sans);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = t.fundo;
+  }
+
+  /* ---------- Textos editáveis (data-ed) ---------- */
+  function textos() {
+    document.querySelectorAll("[data-ed]").forEach(function (el) {
+      if (el === document.activeElement) return; // não mexer no texto que o dono está a escrever
+      var v = caminho(el.dataset.ed);
+      el.textContent = v == null ? "" : v;
+    });
+    var n = D().notice;
+    $("aviso").hidden = !(n && n.on && (n.text || site.editar));
+  }
+
+  /* ---------- Cabeçalho, estado, contactos ---------- */
+  var DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  function horasDoDia(h) {
+    return h.closed || !h.slots.length ? "Fechado" : h.slots.map(function (s) { return s[0] + "–" + s[1]; }).join(" e ");
+  }
+  function cabecalho() {
+    var B = D().business, st = S.status(D());
+    var e = $("estado");
+    e.textContent = st.text;
+    e.classList.toggle("aberto", st.open);
+    $("tel-topo").href = $("tel-abertura").href = "tel:" + B.phone;
+    $("tel-topo").textContent = B.phoneDisplay;
+    $("tel-abertura").textContent = "Ou liga " + B.phoneDisplay;
+    ["pedir-topo", "pedir-abertura"].forEach(function (id) {
+      $(id).href = B.ubereats || "#";
+      $(id).hidden = !B.ubereats;
+    });
+    var hoje = new Date().getDay();
+    $("facto-dia").textContent = "Hoje, " + DIAS[hoje];
+    $("facto-horas").textContent = D().closedToday ? "Fechado hoje" : horasDoDia(D().hours[hoje]);
+    $("facto-morada").textContent = B.address;
+    $("facto-google").textContent = B.rating + " em " + B.reviews + " avaliações";
+    $("maps").href = B.maps;
+    $("insta").href = B.instagram;
+    $("face").href = B.facebook;
+    $("insta").hidden = !B.instagram;
+    $("face").hidden = !B.facebook;
+    document.title = (B.full || B.name) + " | " + (B.area || "");
+  }
+
+  /* ---------- Fotos ---------- */
+  function img(src, focus, filtro, alt, cls) {
+    return '<img class="' + cls + '" src="' + src + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" style="object-position:' +
+      (focus ? focus.x + "% " + focus.y + "%" : "50% 50%") + (filtro ? ";filter:" + filtro : "") + '">';
+  }
+  // No modo edição cada foto (ou o espaço para ela) é um botão
+  function fotoEditavel(alvo, conteudo, rotulo, cls) {
+    return '<button type="button" class="ed-foto ' + (cls || "") + '" data-foto="' + alvo + '">' + conteudo +
+      '<span class="ed-foto-rotulo">' + rotulo + "</span></button>";
+  }
+
+  function logo() {
+    var B = D().business, tem = !!B.logo;
+    var foto = tem ? '<img class="logo-img" src="' + B.logo + '" alt="" decoding="async">' : "";
+    $("logo").hidden = !tem && !site.editar;
+    $("logo").innerHTML = site.editar ? fotoEditavel("logo", foto, tem ? "Trocar" : "Logótipo", tem ? "ed-logo" : "vazia ed-logo") : foto;
+  }
+
+  function capa() {
+    var h = D().hero || {}, tem = !!h.image;
+    $("abertura-grid").classList.toggle("sem-capa", !tem && !site.editar);
+    $("capa").hidden = !tem && !site.editar;
+    var foto = tem ? img(h.image, h.focus, S.filtroCSS(h.filter), "Foto do restaurante", "capa-img") : "";
+    $("capa").innerHTML = site.editar
+      ? fotoEditavel("capa", foto, tem ? "Trocar foto de capa" : "Adicionar foto de capa", tem ? "" : "vazia")
+      : foto;
+  }
+
+  /* ---------- Da casa ---------- */
+  function nomeCompleto(it) {
+    if (it.cat === "pizzas") return "Pizza " + it.name;
+    if (it.cat === "cremosas") return "Pizza " + it.name + " com Catupiry";
+    return it.name;
+  }
+  function desde(it) {
+    var ps = it.variants.map(function (v) { return v.price; });
+    return ps.length ? "desde " + S.euro(Math.min.apply(null, ps)) : "";
+  }
+  function casa() {
+    var its = D().items.filter(function (i) { return i.tag && i.available; }).slice(0, 4);
+    $("bloco-casa").hidden = !its.length && !site.editar;
+    $("casa").innerHTML = its.map(function (i) {
+      var foto = i.photo ? img(i.photo, i.focus, "", nomeCompleto(i), "casa-foto") : "";
+      var txt = "<span><strong>" + esc(nomeCompleto(i)) + "</strong>" + (i.desc ? '<span class="casa-desc">' + esc(i.desc) + "</span>" : "") +
+        '<span class="casa-preco">' + desde(i) + "</span></span>";
+      if (site.editar) {
+        return '<div class="casa-item">' + fotoEditavel("item:" + i.id, foto, i.photo ? "Trocar foto" : "Adicionar foto", i.photo ? "" : "vazia casa-vazia") + txt + "</div>";
+      }
+      return '<a class="casa-item" href="#p-' + i.id + '">' + foto + txt + "</a>";
+    }).join("") + (site.editar && !its.length
+      ? '<p class="ed-dica">Marca pratos como “Da casa” (em Opções, na ementa) para aparecerem aqui.</p>' : "");
+  }
+
+  /* ---------- Ementa ---------- */
+  // "Mini 24 cm" -> { cabeca: "Mini", resto: "24 cm" }; "Menu (+ bebida)" -> { "Menu", "+ bebida" }
+  function cabeca(label) {
+    label = (label || "").trim();
+    if (!label) return { cabeca: "", resto: "" };
+    var i = label.indexOf(" ");
+    if (i < 0) return { cabeca: label, resto: "" };
+    return { cabeca: label.slice(0, i), resto: label.slice(i + 1).replace(/^\(|\)$/g, "") };
+  }
+  // Colunas de preços de uma secção, pela ordem em que aparecem
+  function colunas(itens) {
+    var cols = [];
+    itens.forEach(function (it) {
+      it.variants.forEach(function (v) {
+        var c = cabeca(v.label);
+        if (!cols.some(function (x) { return x.cabeca === c.cabeca; })) cols.push({ cabeca: c.cabeca, resto: c.resto, label: v.label });
+      });
+    });
+    if (!cols.length) cols.push({ cabeca: "", resto: "", label: "" });
+    return cols;
+  }
+
+  var observador = null;
+  function ementa() {
+    var cats = D().categories.filter(function (c) {
+      return site.editar || D().items.some(function (it) { return it.cat === c.id; });
+    });
+    var atual = (document.querySelector('.indice a[aria-current="true"]') || {}).hash;
+
+    $("indice").innerHTML = cats.map(function (c, i) {
+      var n = D().items.filter(function (it) { return it.cat === c.id; }).length;
+      var on = atual ? atual === "#c-" + c.id : i === 0;
+      return '<li><a href="#c-' + c.id + '" aria-current="' + on + '">' + esc(c.name) + "<span>" + n + "</span></a></li>";
+    }).join("") + (site.editar ? '<li><button type="button" class="ed-add ed-add-sec" data-nova-sec>+ Nova secção</button></li>' : "");
+
+    $("ementa-lista").innerHTML = cats.map(function (c) {
+      var its = D().items.filter(function (it) { return it.cat === c.id; });
+      var cols = colunas(its);
+      var cab = '<div class="t-linha t-cab" role="row"><span class="t-cab-nome" role="columnheader">Prato</span>' +
+        cols.map(function (k) {
+          return '<span role="columnheader">' + esc(k.cabeca || "Preço") + (k.resto && cols.length > 1 ? "<small>" + esc(k.resto) + "</small>" : "") + "</span>";
+        }).join("") + "</div>";
+      var foto = c.photo ? img(c.photo, c.focus, "", c.name, "sec-foto") : "";
+      if (site.editar) foto = fotoEditavel("cat:" + c.id, foto, c.photo ? "Trocar foto da secção" : "Foto da secção (opcional)", c.photo ? "" : "vazia sec-vazia");
+      return '<div class="sec" id="c-' + c.id + '">' +
+        '<div class="sec-cab"><h3 data-ed="cat:' + c.id + ':name">' + esc(c.name) + "</h3>" +
+        (site.editar ? '<button type="button" class="ed-mini" data-sec="' + c.id + '">Secção…</button>' : "") + "</div>" +
+        (c.desc || site.editar ? '<p class="sec-nota" data-ed="cat:' + c.id + ':desc">' + esc(c.desc) + "</p>" : "") +
+        foto +
+        '<div class="tabela n' + cols.length + '" role="table" aria-label="' + esc(c.name) + '" style="--n:' + cols.length + '">' + cab +
+        its.map(function (it) { return linha(it, cols); }).join("") + "</div>" +
+        (site.editar ? '<button type="button" class="ed-add" data-novo-prato="' + c.id + '">+ Juntar prato a ' + esc(c.name) + "</button>" : "") +
+        "</div>";
+    }).join("") + '<p class="ementa-nota" data-ed="texts.notaEmenta">' + esc(D().texts.notaEmenta) + "</p>" +
+      (site.editar ? '<p class="ed-dica-preco">Para mudar um preço, escreve por cima dele na tabela.</p>' : "");
+
+    // Categoria ativa enquanto se faz scroll
+    if (observador) observador.disconnect();
+    if ("IntersectionObserver" in window) {
+      observador = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          document.querySelectorAll(".indice a").forEach(function (a) {
+            var on = a.getAttribute("href") === "#" + en.target.id;
+            a.setAttribute("aria-current", on ? "true" : "false");
+            if (on && window.innerWidth < 1100) {
+              var ul = a.closest("ul");
+              ul.scrollTo({ left: a.parentNode.offsetLeft - 16, behavior: "smooth" });
+            }
+          });
+        });
+      }, { rootMargin: "-120px 0px -65% 0px" });
+      document.querySelectorAll(".sec").forEach(function (s) { observador.observe(s); });
+    }
+  }
+
+  function linha(it, cols) {
+    var off = !it.available;
+    var selos = "";
+    if (it.tag) selos += '<span class="selo selo-casa">' + esc(it.tag.toLowerCase()) + "</span>";
+    if (it.veg) selos += '<span class="selo selo-veg">vegetariano</span>';
+    if (off) selos += '<span class="selo selo-esgotado">esgotado hoje</span>';
+    var cels = cols.map(function (k, ci) {
+      var vi = it.variants.findIndex(function (v) { return cabeca(v.label).cabeca === k.cabeca; });
+      var v = it.variants[vi];
+      var resto = v ? cabeca(v.label).resto : "";
+      var nota = v && cols.length > 1 && resto !== k.resto && resto ? "<small>" + esc(resto) + "</small>" : "";
+      if (site.editar) {
+        return '<div class="celula" role="cell"><input class="ed-preco" inputmode="decimal" data-id="' + it.id + '" data-col="' + ci + '" value="' +
+          (v ? S.preco(v.price) : "") + '" placeholder="—" aria-label="Preço de ' + esc(it.name) + (k.cabeca ? ", " + esc(k.cabeca) : "") + '">' + nota + "</div>";
+      }
+      if (!v) return '<div class="celula" role="cell"><span class="vazio-cel" aria-label="Não há">—</span></div>';
+      if (!pedidos()) return '<div class="celula" role="cell"><span class="preco-txt">' + S.preco(v.price) + "</span>" + nota + "</div>";
+      return '<div class="celula" role="cell"><button type="button" class="preco" data-id="' + it.id + '" data-v="' + vi + '"' + (off ? " disabled" : "") +
+        ' aria-label="Juntar ' + esc(it.name) + (v.label ? ", " + esc(v.label) : "") + ", " + S.euro(v.price) + '">' + S.preco(v.price) + "</button>" + nota + "</div>";
+    }).join("");
+    return '<div class="t-linha prato' + (off ? " esgotado" : "") + '" role="row" id="p-' + it.id + '">' +
+      '<div class="prato-nome" role="rowheader"><strong data-ed="item:' + it.id + ':name">' + esc(it.name) + "</strong>" + selos +
+      (it.desc || site.editar ? '<span class="prato-desc" data-ed="item:' + it.id + ':desc">' + esc(it.desc) + "</span>" : "") +
+      (site.editar ? '<button type="button" class="ed-mini" data-editar-prato="' + it.id + '">Opções</button>' : "") +
+      "</div>" + cels + "</div>";
+  }
+
+  /* ---------- Horário ---------- */
+  function horario() {
+    var hoje = new Date().getDay();
+    $("horario").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(function (i) {
+      var h = D().hours[i], txt = horasDoDia(h).replace(" e ", ", ");
+      var cls = (i === hoje ? "hoje " : "") + (txt === "Fechado" ? "fechado" : "");
+      return '<tr class="' + cls + '"><td>' + h.day + (i === hoje ? " (hoje)" : "") + "</td><td>" + txt + "</td></tr>";
+    }).join("");
+  }
+
+  /* ---------- Pedido ---------- */
+  $("ementa-lista").addEventListener("click", function (ev) {
+    if (site.editar) return;
+    var b = ev.target.closest(".preco");
+    if (!b || b.disabled) return;
+    var it = D().items.find(function (x) { return x.id === b.dataset.id; });
+    adicionar(it, it.variants[+b.dataset.v]);
+    b.classList.add("juntou");
+    setTimeout(function () { b.classList.remove("juntou"); }, 450);
+  });
+
+  function adicionar(it, v) {
+    var key = it.id + "|" + v.label;
+    var l = site.carrinho.find(function (x) { return x.key === key; });
+    if (l) l.qtd++;
+    else site.carrinho.push({ key: key, nome: it.name, cat: it.cat, opcao: v.label, preco: v.price, qtd: 1 });
+    atualizarPedido();
+  }
+  function total() { return site.carrinho.reduce(function (s, l) { return s + l.preco * l.qtd; }, 0); }
+  function nomeLinha(l) { return nomeCompleto({ name: l.nome, cat: l.cat }); }
+
+  function atualizarPedido() {
+    var c = site.carrinho, n = c.reduce(function (s, l) { return s + l.qtd; }, 0);
+    var txt = n + (n === 1 ? " item" : " itens");
+    $("pedido").classList.toggle("vazio", n === 0);
+    $("pedido-vazio").hidden = n > 0;
+    $("pedido-qtd").textContent = n ? txt : "";
+    $("barra").hidden = n === 0 || site.editar || !pedidos();
+    document.body.classList.toggle("com-barra", n > 0 && !site.editar && pedidos());
+    $("barra-qtd").textContent = txt;
+    $("barra-total").textContent = $("total").textContent = S.euro(total());
+    $("linhas").innerHTML = c.map(function (l, i) {
+      return '<li><span class="l-txt"><strong>' + esc(nomeLinha(l)) + "</strong><small>" + (l.opcao ? esc(l.opcao) + " · " : "") + S.euro(l.preco * l.qtd) + "</small></span>" +
+        '<span class="qtd"><button type="button" data-i="' + i + '" data-d="-1" aria-label="Menos ' + esc(l.nome) + '">−</button><span>' + l.qtd +
+        '</span><button type="button" data-i="' + i + '" data-d="1" aria-label="Mais ' + esc(l.nome) + '">+</button></span></li>';
+    }).join("");
+    if (n === 0) fechar();
+  }
+
+  $("linhas").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button");
+    if (!b) return;
+    var i = +b.dataset.i, l = site.carrinho[i];
+    l.qtd += +b.dataset.d;
+    if (l.qtd <= 0) site.carrinho.splice(i, 1);
+    atualizarPedido();
+  });
+
+  function horasLevantar() {
+    var opts = ["<option>Assim que possível</option>"];
+    var now = new Date(), d = D().hours[now.getDay()];
+    if (!D().closedToday && !d.closed) {
+      var m = now.getHours() * 60 + now.getMinutes() + 20;
+      d.slots.forEach(function (s) {
+        var a = s[0].split(":"), b = s[1].split(":");
+        var ini = Math.max(+a[0] * 60 + +a[1], Math.ceil(m / 15) * 15), fim = +b[0] * 60 + +b[1];
+        for (var t = ini; t <= fim - 15; t += 15) {
+          opts.push("<option>" + ("0" + Math.floor(t / 60)).slice(-2) + ":" + ("0" + (t % 60)).slice(-2) + "</option>");
+        }
+      });
+    }
+    var atual = $("hora").value;
+    $("hora").innerHTML = opts.join("");
+    if (atual) $("hora").value = atual;
+  }
+
+  // Telemóvel: o pedido abre como uma folha por cima da página
+  var ultimoFoco = null;
+  function eFolha() { return window.matchMedia("(max-width: 859px)").matches; }
+  function abrir() {
+    ultimoFoco = document.activeElement;
+    horasLevantar();
+    var p = $("pedido");
+    p.classList.add("aberto");
+    p.setAttribute("role", "dialog");
+    p.setAttribute("aria-modal", "true");
+    $("folha-fundo").hidden = false;
+    $("fechar-pedido").focus();
+  }
+  function fechar() {
+    var p = $("pedido");
+    if (!p.classList.contains("aberto")) return;
+    p.classList.remove("aberto");
+    p.removeAttribute("role");
+    p.removeAttribute("aria-modal");
+    $("folha-fundo").hidden = true;
+    if (ultimoFoco) ultimoFoco.focus();
+  }
+  $("abrir-pedido").addEventListener("click", abrir);
+  $("fechar-pedido").addEventListener("click", fechar);
+  $("folha-fundo").addEventListener("click", fechar);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") fechar(); });
+  $("form-pedido").addEventListener("focusin", function () { if (!eFolha() && $("hora").options.length < 2) horasLevantar(); });
+
+  $("form-pedido").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (site.editar) return;
+    var f = ev.target;
+    var txt = "Olá! Quero fazer um pedido para levantar:\n\n" +
+      site.carrinho.map(function (l) {
+        return l.qtd + "x " + nomeLinha(l) + (l.opcao ? " (" + l.opcao + ")" : "") + " = " + S.euro(l.preco * l.qtd);
+      }).join("\n") +
+      "\n\nTotal: " + S.euro(total()) +
+      "\nNome: " + f.nome.value.trim() +
+      "\nLevantar: " + f.hora.value +
+      (f.notas.value.trim() ? "\nNotas: " + f.notas.value.trim() : "");
+    window.open("https://wa.me/" + D().business.whatsapp + "?text=" + encodeURIComponent(txt), "_blank");
+  });
+
+  /* ---------- Desenhar tudo ---------- */
+  // Pedidos no site (carrinho + WhatsApp): desligados por agora; o botão "Pedir já" leva à Uber Eats
+  function pedidos() { return !!D().orders; }
+
+  function render() {
+    document.documentElement.classList.toggle("sem-pedidos", !pedidos());
+    tema();
+    textos();
+    cabecalho();
+    logo();
+    capa();
+    casa();
+    ementa();
+    horario();
+    atualizarPedido();
+    if (site.onRender) site.onRender();
+  }
+
+  /* ---------- Arranque ---------- */
+  var querEditar = /[?&]editar\b/.test(location.search);
+  if (querEditar) {
+    var entrou = false;
+    try { entrou = sessionStorage.getItem("dh-painel") === "ok"; } catch (e) {}
+    if (!entrou) { location.replace("painel/index.html"); return; }
+    site.editar = true;
+    var css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = "editor.css";
+    document.head.appendChild(css);
+    var js = document.createElement("script");
+    js.src = "editor.js";
+    document.body.appendChild(js); // o editor desenha a página quando estiver pronto
+  } else {
+    render();
+    horasLevantar();
+    setInterval(function () { cabecalho(); textos(); }, 60000);
+    // Quando o dono publica alterações noutro separador, o site atualiza-se sozinho
+    window.addEventListener("storage", function (e) {
+      if (e.key === S.KEY) location.reload();
+    });
+  }
+})();

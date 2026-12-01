@@ -1,0 +1,17 @@
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Ficheiros temporários do Word/Office
+~$*
+
+# Dependências e builds
+node_modules/
+dist/
+.cache/
+
+# Segredos e configurações locais
+.env
+.env.*
+**/.claude/settings.local.json

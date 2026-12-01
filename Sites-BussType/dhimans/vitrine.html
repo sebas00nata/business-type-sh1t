@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de exibição | Dhiman's</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<style>
+:root{--carvao:#1E1A17;--fundo:#2A2522;--linha:#3D3632;--texto:#EDE7E0;--cinza:#A39A91;--ouro:#E2C27E;--verde:#7FB07F}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--carvao);color:var(--texto);font:400 14px/1.4 "DM Sans",system-ui,sans-serif;display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+
+/* Barra de controlo */
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px;border-bottom:1px solid var(--linha);background:var(--fundo)}
+.barra h1{font:600 18px "Playfair Display",Georgia,serif;margin:0 8px 0 0;white-space:nowrap}
+.grupo{display:flex;align-items:center;gap:6px}
+.seg{display:flex;border:1px solid var(--linha);border-radius:999px;overflow:hidden}
+.seg button{background:none;border:0;padding:6px 11px;cursor:pointer;color:var(--cinza)}
+.seg button[aria-pressed=true]{background:var(--texto);color:var(--carvao);font-weight:600}
+.num{width:56px;padding:5px 8px;border-radius:8px;border:1px solid var(--linha);background:var(--carvao)}
+.btn{background:none;border:1px solid var(--linha);border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--cinza)}
+.estado{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--cinza);white-space:nowrap}
+.ponto{width:8px;height:8px;border-radius:50%;background:var(--verde)}
+.ponto.pausa{background:#C2554F}
+.ponto.pisca{animation:pisca .9s ease-out}
+@keyframes pisca{0%{box-shadow:0 0 0 0 rgba(127,176,127,.8)}100%{box-shadow:0 0 0 10px rgba(127,176,127,0)}}
+.barra-prog{height:2px;background:var(--linha)}
+.barra-prog i{display:block;height:100%;width:0;background:var(--ouro)}
+
+/* Palco */
+.palco{flex:1;min-height:0;display:flex;gap:28px;align-items:center;justify-content:center;padding:22px;overflow:auto}
+.dispositivo{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
+.dispositivo p{margin:0;color:var(--cinza);font-size:13px}
+.moldura{position:relative;overflow:hidden;background:#fff;flex:none;box-sizing:content-box}
+.moldura iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0;background:#fff}
+.moldura iframe.novo{visibility:hidden}
+.tlm .moldura{border-radius:38px;border:10px solid #0B0A09;box-shadow:0 0 0 1px #4A433E,0 20px 50px rgba(0,0,0,.45)}
+.pc .moldura{border-radius:10px;border:8px solid #0B0A09;border-top-width:26px;box-shadow:0 0 0 1px #4A433E,0 20px 50px rgba(0,0,0,.45)}
+.pc .moldura::before{content:"";position:absolute;top:-17px;left:12px;width:8px;height:8px;border-radius:50%;background:#C2554F;box-shadow:14px 0 #D9A441,28px 0 #7FB07F}
+.adm .moldura{border-radius:22px;border:8px solid #0B0A09;box-shadow:0 0 0 1px #4A433E,0 20px 50px rgba(0,0,0,.45)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.ponto.pisca{animation:none}}
+</style>
+</head>
+<body>
+<header class="barra">
+  <h1>Painel de exibição</h1>
+
+  <div class="grupo" role="group" aria-label="Atualizar a cada">
+    <span>Atualizar a cada</span>
+    <div class="seg" id="presets">
+      <button type="button" data-s="2">2 s</button>
+      <button type="button" data-s="5">5 s</button>
+      <button type="button" data-s="10">10 s</button>
+      <button type="button" data-s="30">30 s</button>
+    </div>
+    <input class="num" id="segundos" type="number" min="1" max="3600" aria-label="Segundos personalizados">
+    <span>s</span>
+  </div>
+
+  <div class="grupo">
+    <span>Ver</span>
+    <div class="seg" id="vistas">
+      <button type="button" data-v="tlm" aria-pressed="true">Telemóvel</button>
+      <button type="button" data-v="pc" aria-pressed="true">Computador</button>
+      <button type="button" data-v="adm" aria-pressed="false">Painel do dono</button>
+    </div>
+  </div>
+
+  <div class="grupo">
+    <button type="button" class="btn" id="pausa">Pausar</button>
+    <button type="button" class="btn" id="agora">Atualizar agora</button>
+  </div>
+
+  <div class="estado" role="status"><span class="ponto" id="ponto"></span><span id="estado-txt">A iniciar</span></div>
+</header>
+<div class="barra-prog" aria-hidden="true"><i id="prog"></i></div>
+
+<main class="palco" id="palco">
+  <section class="dispositivo tlm" data-v="tlm">
+    <div class="moldura" data-w="390" data-h="844"><iframe title="Site no telemóvel" src="index.html"></iframe></div>
+    <p>Telemóvel, 390 × 844</p>
+  </section>
+  <section class="dispositivo pc" data-v="pc">
+    <div class="moldura" data-w="1366" data-h="820"><iframe title="Site no computador" src="index.html"></iframe></div>
+    <p>Computador, 1366 × 820</p>
+  </section>
+  <section class="dispositivo adm" data-v="adm" hidden>
+    <div class="moldura" data-w="390" data-h="844"><iframe title="Painel do dono" src="about:blank" data-src="painel/index.html"></iframe></div>
+    <p>Painel do dono (código 1234)</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var KEY_DADOS = "dhimans:data:v1", KEY_CFG = "dhimans:vitrine";
+  var $ = function(id){ return document.getElementById(id); };
+  var cfg = { s: 5, vistas: { tlm: true, pc: true, adm: false }, pausa: false };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY_CFG) || "{}")); } catch(e){}
+  function guardarCfg(){ try { localStorage.setItem(KEY_CFG, JSON.stringify(cfg)); } catch(e){} }
+
+  /* ---- Encaixar cada ecrã no espaço disponível ---- */
+  function encaixar(){
+    var palco = $("palco"), vis = [].filter.call(document.querySelectorAll(".dispositivo"), function(d){ return !d.hidden; });
+    if (!vis.length) return;
+    var altDisp = palco.clientHeight - 44 - 40 - 52; // margem, legenda e moldura
+    var largDisp = palco.clientWidth - 44 - 28 * (vis.length - 1) - 24 * vis.length; // espaço menos as molduras
+    var larguraNat = vis.reduce(function(t, d){ var m = d.querySelector(".moldura"); return t + (+m.dataset.w); }, 0);
+    vis.forEach(function(d){
+      var m = d.querySelector(".moldura"), w = +m.dataset.w, h = +m.dataset.h;
+      var esc = Math.min(altDisp / h, largDisp / larguraNat, 1);
+      esc = Math.max(esc, .18);
+      m.dataset.esc = esc;
+      m.querySelectorAll("iframe").forEach(function(f){ f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = "scale(" + esc + ")"; });
+      m.style.width = Math.round(w * esc) + "px"; m.style.height = Math.round(h * esc) + "px";
+    });
+  }
+  window.addEventListener("resize", encaixar);
+
+  /* ---- Mostrar / esconder ecrãs ---- */
+  function aplicarVistas(){
+    document.querySelectorAll(".dispositivo").forEach(function(d){
+      var on = !!cfg.vistas[d.dataset.v]; d.hidden = !on;
+      var f = d.querySelector("iframe");
+      if (on && f.dataset.src && f.getAttribute("src") === "about:blank") f.src = f.dataset.src;
+    });
+    document.querySelectorAll("#vistas button").forEach(function(b){ b.setAttribute("aria-pressed", !!cfg.vistas[b.dataset.v]); });
+    encaixar();
+  }
+  $("vistas").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    cfg.vistas[b.dataset.v] = !cfg.vistas[b.dataset.v]; guardarCfg(); aplicarVistas();
+  });
+
+  /* ---- Recarregar os ecrãs do site, mantendo a posição do scroll ---- */
+  function sites(){ return [].filter.call(document.querySelectorAll(".tlm iframe:not(.novo), .pc iframe:not(.novo)"), function(f){ return !f.closest(".dispositivo").hidden; }); }
+  // Carrega a versão nova por trás e só troca quando está pronta: não pisca em branco
+  function recarregar(motivo){
+    sites().forEach(function(velho){
+      var y = 0;
+      try { y = velho.contentWindow.scrollY; } catch(e){}
+      var novo = velho.cloneNode(false);
+      novo.classList.add("novo");
+      novo.addEventListener("load", function(){
+        try { novo.contentWindow.scrollTo(0, y); } catch(e){}
+        setTimeout(function(){ novo.classList.remove("novo"); if (velho.parentNode) velho.remove(); }, 120);
+      }, { once: true });
+      velho.parentNode.appendChild(novo);
+    });
+    var p = $("ponto"); p.classList.remove("pisca"); void p.offsetWidth; p.classList.add("pisca");
+    ultima = new Date(); escreverEstado(motivo);
+  }
+
+  /* ---- Ciclo de atualização ---- */
+  var ultima = null, inicio = Date.now(), assinatura = ler();
+  function ler(){ try { return localStorage.getItem(KEY_DADOS) || ""; } catch(e){ return ""; } }
+  function hora(d){ return d ? d.toLocaleTimeString("pt-PT") : "–"; }
+  function escreverEstado(motivo){
+    $("estado-txt").textContent = cfg.pausa ? "Em pausa" :
+      (motivo ? motivo + " às " + hora(ultima) : "A atualizar a cada " + cfg.s + " s") + (ultima && !motivo ? ", última às " + hora(ultima) : "");
+    $("ponto").classList.toggle("pausa", cfg.pausa);
+  }
+  function tique(){
+    if (cfg.pausa) { $("prog").style.width = "0"; return; }
+    var dec = (Date.now() - inicio) / 1000;
+    $("prog").style.width = Math.min(100, dec / cfg.s * 100) + "%";
+    if (dec >= cfg.s) {
+      inicio = Date.now();
+      var agora = ler();
+      recarregar(agora !== assinatura ? "Alteração mostrada" : "Atualizado");
+      assinatura = agora;
+    }
+  }
+  setInterval(tique, 100);
+
+  // Guardaste no painel (noutro separador ou aqui ao lado): mostra logo, sem esperar
+  window.addEventListener("storage", function(e){
+    if (e.key === KEY_DADOS) { assinatura = ler(); inicio = Date.now(); ultima = new Date(); escreverEstado("Alteração mostrada"); }
+  });
+
+  /* ---- Controlos ---- */
+  function definirSegundos(s){
+    s = Math.max(1, Math.min(3600, Math.round(+s || 5)));
+    cfg.s = s; guardarCfg(); inicio = Date.now(); $("segundos").value = s;
+    document.querySelectorAll("#presets button").forEach(function(b){ b.setAttribute("aria-pressed", +b.dataset.s === s); });
+    escreverEstado();
+  }
+  $("presets").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) definirSegundos(b.dataset.s); });
+  $("segundos").addEventListener("change", function(e){ definirSegundos(e.target.value); });
+  $("pausa").addEventListener("click", function(){
+    cfg.pausa = !cfg.pausa; guardarCfg(); inicio = Date.now();
+    $("pausa").textContent = cfg.pausa ? "Continuar" : "Pausar"; escreverEstado();
+  });
+  $("agora").addEventListener("click", function(){ inicio = Date.now(); assinatura = ler(); recarregar("Atualizado"); });
+
+  $("pausa").textContent = cfg.pausa ? "Continuar" : "Pausar";
+  definirSegundos(cfg.s);
+  aplicarVistas();
+  setTimeout(encaixar, 50);
+})();
+</script>
+</body>
+</html>

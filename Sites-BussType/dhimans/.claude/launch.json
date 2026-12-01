@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dhimans",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/Users/desktop/Desktop/Bussiness Type Sh1t/Sites-BussType/dhimans/.claude/servir.js", "C:/Users/desktop/Desktop/Bussiness Type Sh1t/Sites-BussType/dhimans", "5173"],
+      "port": 5173
+    }
+  ]
+}

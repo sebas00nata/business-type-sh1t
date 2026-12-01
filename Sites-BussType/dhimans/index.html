@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dhiman's Kebab & Pizza | Porto Alto</title>
+<meta name="description" content="Kebab, pizza e sabores da Índia em Porto Alto. Vê a ementa e faz o teu pedido pelo WhatsApp.">
+<meta name="theme-color" content="#F5F4F1">
+<link rel="icon" href="img/favicon.io.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#ementa">Saltar para a ementa</a>
+
+<p id="aviso" class="aviso" data-ed="notice.text" hidden></p>
+
+<header class="topo">
+  <div class="wrap topo-in">
+    <div class="marca">
+      <span class="logo" id="logo"></span>
+      <a href="#topo" id="marca" data-ed="business.name"></a>
+    </div>
+    <nav class="topo-nav" aria-label="Secções">
+      <a href="#ementa">Ementa</a>
+      <a href="#onde">Onde estamos</a>
+    </nav>
+    <div class="topo-dir">
+      <span id="estado" class="estado"></span>
+      <a id="tel-topo" class="tel"></a>
+      <a id="pedir-topo" class="btn btn-pedir" target="_blank" rel="noopener">Pedir já</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Abertura -->
+  <section id="topo" class="wrap abertura" aria-labelledby="titulo">
+    <div class="abertura-grid" id="abertura-grid">
+      <div class="abertura-txt">
+        <h1 id="titulo" data-ed="texts.titulo"></h1>
+        <p class="sub" data-ed="texts.sub"></p>
+        <div class="abertura-acoes">
+          <a class="btn btn-escuro" id="pedir-abertura" target="_blank" rel="noopener">Pedir já na Uber Eats</a>
+          <a class="btn btn-linha" href="#ementa">Ver a ementa</a>
+          <a class="link-forte" id="tel-abertura"></a>
+        </div>
+      </div>
+      <div class="capa" id="capa"></div>
+    </div>
+    <dl class="factos">
+      <div><dt id="facto-dia"></dt><dd id="facto-horas"></dd></div>
+      <div><dt>Morada</dt><dd id="facto-morada"></dd></div>
+      <div><dt>Pedidos</dt><dd data-ed="texts.pedidos"></dd></div>
+      <div><dt>No Google</dt><dd id="facto-google"></dd></div>
+    </dl>
+  </section>
+
+  <!-- Da casa -->
+  <section class="wrap bloco" id="bloco-casa" aria-labelledby="casa-titulo">
+    <div class="bloco-cab">
+      <h2 id="casa-titulo" data-ed="texts.casaTitulo"></h2>
+      <p data-ed="texts.casaSub"></p>
+    </div>
+    <div class="casa" id="casa"></div>
+  </section>
+
+  <!-- Ementa -->
+  <section id="ementa" class="wrap ementa" aria-labelledby="ementa-titulo">
+    <h2 id="ementa-titulo" data-ed="texts.ementaTitulo"></h2>
+    <div class="ementa-grid">
+      <nav class="indice" aria-label="Categorias da ementa"><ul id="indice"></ul></nav>
+      <div class="ementa-lista" id="ementa-lista"></div>
+
+      <!-- Pedido: coluna no computador, folha no telemóvel -->
+      <aside class="pedido" id="pedido" aria-labelledby="pedido-titulo">
+        <div class="pedido-cab">
+          <h2 id="pedido-titulo">O teu pedido</h2>
+          <span id="pedido-qtd"></span>
+          <button type="button" class="fechar" id="fechar-pedido" aria-label="Fechar o pedido">×</button>
+        </div>
+        <p class="pedido-vazio" id="pedido-vazio">Ainda está vazio. Toca num preço na ementa para o juntar.</p>
+        <ul class="linhas" id="linhas"></ul>
+        <p class="total">Total <strong id="total">0,00&nbsp;€</strong></p>
+        <form id="form-pedido" class="form">
+          <label>Nome <input name="nome" required autocomplete="name"></label>
+          <label>Hora para levantar <select name="hora" id="hora"></select></label>
+          <label>Notas (opcional) <textarea name="notas" rows="2" placeholder="Ex.: sem cebola, molho à parte"></textarea></label>
+          <button class="btn btn-destaque" type="submit" id="enviar">Enviar pedido pelo WhatsApp</button>
+          <p class="form-nota">O WhatsApp abre com o pedido já escrito. O restaurante confirma por lá e levantas no balcão à hora que escolheste.</p>
+        </form>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Onde estamos -->
+  <section id="onde" class="onde" aria-labelledby="onde-titulo">
+    <div class="wrap onde-in">
+      <div>
+        <h2 id="onde-titulo" data-ed="texts.ondeTitulo"></h2>
+        <p class="morada" id="morada" data-ed="business.address"></p>
+        <p class="links">
+          <a id="maps" href="#" target="_blank" rel="noopener">Abrir no Google Maps</a>
+          <a id="insta" href="#" target="_blank" rel="noopener">Instagram</a>
+          <a id="face" href="#" target="_blank" rel="noopener">Facebook</a>
+        </p>
+      </div>
+      <div class="horario-bloco" id="horario-bloco">
+        <h3>Horário</h3>
+        <table class="horario"><tbody id="horario"></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="wrap rodape-in">
+    <p data-ed="texts.rodape"></p>
+    <a href="painel/index.html">Área do restaurante</a>
+  </div>
+</footer>
+
+<!-- Barra do pedido (telemóvel) -->
+<div class="barra" id="barra" hidden>
+  <button class="barra-btn" id="abrir-pedido" type="button">
+    <span id="barra-qtd">0 itens</span>
+    <span class="barra-ver">Ver pedido</span>
+    <strong id="barra-total">0,00&nbsp;€</strong>
+  </button>
+</div>
+<div class="folha-fundo" id="folha-fundo" hidden></div>
+
+<script src="data/menu-data.js"></script>
+<script src="data/store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
