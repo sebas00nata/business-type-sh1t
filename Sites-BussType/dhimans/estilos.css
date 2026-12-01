@@ -5,6 +5,71 @@
 .skip:focus { color: #1D1C1A; }
 
 /* =====================================================================
+   VÍDEO DE FUNDO DA ABERTURA (os três estilos)
+   Montra e Noite: o vídeo ocupa a abertura de ponta a ponta, com um véu da cor do estilo
+   do lado do texto. À mesa: o vídeo entra na moldura da capa, ao lado do mosaico.
+   ===================================================================== */
+.abertura-video { display: none; }
+.fundo-video, .capa-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* O vídeo vai até às margens do ecrã (100vw inclui a barra de scroll): corta-se o excesso sem criar scroll de lado */
+html.com-video { overflow-x: hidden; overflow-x: clip; }
+html.com-video .abertura { padding-top: 0; }
+html.com-video .abertura-grid {
+  position: relative; isolation: isolate; align-items: flex-end;
+  min-height: clamp(520px, 74vh, 780px); padding: 72px 0 56px;
+}
+html.com-video .abertura-fotos { display: none; }
+html.com-video .abertura-txt { flex-basis: 100%; }
+html.com-video .abertura-video {
+  display: block; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%;
+  width: 100vw; transform: translateX(-50%); overflow: hidden; background: var(--foto);
+}
+html.com-video .abertura-video::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+/* Montra: véu do papel do lado do texto e o estore a subir sobre o vídeo */
+html.com-video[data-estilo="montra"] .abertura-video::before {
+  background:
+    linear-gradient(to top, var(--fundo), transparent 22%),
+    linear-gradient(90deg, var(--fundo) 0%, color-mix(in srgb, var(--fundo) 88%, transparent) 32%,
+      color-mix(in srgb, var(--fundo) 30%, transparent) 62%, transparent 85%);
+}
+html.com-video[data-estilo="montra"] .abertura-video::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; transform: translateY(-101%);
+  background:
+    linear-gradient(to top, var(--marca) 0 7px, #1D1C1A 7px 10px, transparent 10px),
+    repeating-linear-gradient(to bottom, #55524C 0 2px, #403D39 2px 13px, #2E2C29 13px 15px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.com-video[data-estilo="montra"].entrada .abertura-video::after { animation: estore-sobe 1.2s var(--ease-in-out) .2s both; }
+  html.com-video.entrada .fundo-video { animation: capa-assenta 2.4s var(--ease-out) .2s both; }
+}
+
+/* Noite: véu escuro e o talão de preço em cima do vídeo, à direita */
+html.com-video[data-estilo="noite"] .abertura-video::before {
+  background:
+    linear-gradient(to top, #16120F, transparent 30%),
+    linear-gradient(90deg, rgba(22, 18, 15, .94) 0%, rgba(22, 18, 15, .78) 35%, rgba(22, 18, 15, .35) 70%, rgba(22, 18, 15, .15) 100%);
+}
+html.com-video[data-estilo="noite"] .abertura-video .talao {
+  left: auto; right: max(24px, calc(50vw - 600px + 32px)); bottom: 72px; z-index: 3;
+}
+html.com-video[data-estilo="noite"] h1 { max-width: 9ch; }
+/* Em ecrãs estreitos o talão chocaria com o link "Ou liga": só aparece com espaço ao lado do texto */
+@media (max-width: 900px) { html.com-video[data-estilo="noite"] .abertura-video .talao { display: none; } }
+
+@media (max-width: 760px) {
+  html.com-video .abertura-grid { min-height: 78vh; padding-top: 48px; }
+  html.com-video[data-estilo="montra"] .abertura-video::before {
+    background: linear-gradient(to top, var(--fundo) 30%, color-mix(in srgb, var(--fundo) 78%, transparent) 55%,
+      color-mix(in srgb, var(--fundo) 20%, transparent) 85%, transparent);
+  }
+  html.com-video[data-estilo="noite"] .abertura-video::before {
+    background: linear-gradient(to top, #16120F 28%, rgba(22, 18, 15, .8) 55%, rgba(22, 18, 15, .3) 85%, rgba(22, 18, 15, .15));
+  }
+  html.com-video[data-estilo="noite"] .abertura-video .talao { display: none; } /* no telemóvel taparia o título */
+}
+
+/* =====================================================================
    NOITE NO BALCÃO — fundo escuro, o espeto em grande, um talão de preço
    ===================================================================== */
 html[data-estilo="noite"] {

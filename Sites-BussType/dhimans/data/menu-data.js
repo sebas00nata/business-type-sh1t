@@ -2090,7 +2090,9 @@ window.DHIMANS_DEFAULT = {
    "saturacao": 100,
    "calor": 0
   },
-  "preset": "original"
+  "preset": "original",
+  "video": "video/abertura.mp4",
+  "poster": "video/abertura.jpg"
  },
  "orders": false
 };

@@ -164,10 +164,36 @@
     // A capa é a primeira coisa que se vê: carrega logo, sem esperar pelo scroll
     var foto = tem ? img(h.image, h.focus, S.filtroCSS(h.filter), "Foto do restaurante", "capa-img")
       .replace('loading="lazy"', 'loading="eager" fetchpriority="high"') : "";
+    // Vídeo de fundo: na Montra e na Noite ocupa a abertura toda; no À mesa entra no lugar da foto de capa.
+    // Fora do modo edição, ligado em Aspeto e com um vídeo nos dados.
+    var estilo = document.documentElement.dataset.estilo;
+    var comVideo = !site.editar && D().theme.video !== false && !!h.video;
+    var noFundo = comVideo && estilo !== "mesa";
+    document.documentElement.classList.toggle("com-video", noFundo);
+    $("abertura-video").hidden = !noFundo;
+    $("abertura-video").innerHTML = noFundo ? videoTag(h, "fundo-video") + (estilo === "noite" ? talao() : "") : "";
     $("capa").innerHTML = site.editar
       ? fotoEditavel("capa", foto, tem ? "Trocar foto de capa" : "Adicionar foto de capa", tem ? "" : "vazia")
-      : foto + talao();
+      : (comVideo && estilo === "mesa" ? videoTag(h, "capa-video") : foto + talao());
+    tocarVideos();
     mosaico();
+  }
+
+  // Sem som e em ciclo; com "reduzir movimento" não arranca e fica a imagem fixa (poster)
+  function reduzirMovimento() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function videoTag(h, cls) {
+    return '<video class="' + cls + '" src="' + esc(h.video) + '"' + (h.poster ? ' poster="' + esc(h.poster) + '"' : "") +
+      " muted loop playsinline preload=\"auto\"" + (reduzirMovimento() ? "" : " autoplay") + "></video>";
+  }
+  function tocarVideos() {
+    if (reduzirMovimento()) return;
+    document.querySelectorAll(".fundo-video, .capa-video").forEach(function (v) {
+      v.muted = true; // garante o arranque automático nos browsers que o exigem
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {}); // sem autorização para tocar: fica o poster
+    });
   }
 
   // Preço mais baixo de uma lista de pratos (para "desde 4,50 €")

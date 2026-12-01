@@ -21,13 +21,16 @@
     rodape: "Dhiman's Kebab & Pizza Café, Samora Correia"
   };
   // estilo: a composição do site ("montra", "noite" ou "mesa"), escolhida no Aspeto do painel
-  var TEMA = { estilo: "montra", destaque: "#F2C41B", fundo: "#F5F4F1", cantos: "retos", letra: "sans" };
+  // video: o vídeo de fundo da abertura (ligado por defeito; desliga-se em Aspeto)
+  var TEMA = { estilo: "montra", video: true, destaque: "#F2C41B", fundo: "#F5F4F1", cantos: "retos", letra: "sans" };
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
   // Junta os valores por defeito a dados gravados por versões anteriores
   function completar(d) {
     if (!d.hero) d.hero = clone(window.DHIMANS_DEFAULT.hero || {});
+    var H = window.DHIMANS_DEFAULT.hero || {};
+    if (d.hero.video == null) { d.hero.video = H.video || ""; d.hero.poster = H.poster || ""; }
     if (!d.notice) d.notice = { on: false, text: "" };
     d.texts = Object.assign(clone(TEXTOS), d.texts || {});
     d.theme = Object.assign(clone(TEMA), d.theme || {});

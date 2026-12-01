@@ -351,12 +351,14 @@
     abrirFolha("Aspeto",
       '<p class="ed-nota">Muda já no site, por trás desta janela.</p>' +
       '<p class="ed-rotulo">Estilo do site</p>' + estilos +
+      interruptor("ed-video", t.video !== false, "Vídeo na abertura", "Pratos em movimento atrás do título. Aparece no site publicado e no Pré-ver; aqui mostra a foto de capa.") +
       '<p class="ed-rotulo">Cor de destaque</p><div class="ed-bolas">' + bolas(CORES, "destaque") +
         '<label class="ed-bola ed-bola-outra" title="Outra cor"><span class="ed-oculto">Outra cor</span><input type="color" id="ed-cor-outra" value="' + t.destaque + '"></label></div>' +
       '<p class="ed-rotulo">Fundo</p><div class="ed-bolas">' + bolas(FUNDOS, "fundo") + "</div>" +
       '<p class="ed-rotulo">Cantos das fotos e botões</p>' + seg("cantos", [["retos", "Retos"], ["suaves", "Suaves"]]) +
       '<p class="ed-rotulo">Tipo de letra</p>' + seg("letra", [["sans", "Sem serifa", '"Schibsted Grotesk",sans-serif'], ["serifa", "Com serifa", '"Source Serif 4",serif']]),
       function (raiz) {
+        ligarInterruptor(raiz, "ed-video", function (on) { alterar(function () { D().theme.video = on; }); });
         raiz.addEventListener("click", function (e) {
           var est = e.target.closest("[data-estilo]");
           if (est) {
