@@ -20,7 +20,8 @@
     ondeTitulo: "Onde estamos",
     rodape: "Dhiman's Kebab & Pizza Café, Samora Correia"
   };
-  var TEMA = { destaque: "#6B4A36", fundo: "#F5F4F1", cantos: "retos", letra: "sans" };
+  // estilo: a composição do site ("montra", "noite" ou "mesa"), escolhida no Aspeto do painel
+  var TEMA = { estilo: "montra", destaque: "#F2C41B", fundo: "#F5F4F1", cantos: "retos", letra: "sans" };
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 

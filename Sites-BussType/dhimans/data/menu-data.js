@@ -109,7 +109,7 @@ window.DHIMANS_DEFAULT = {
    "id": "pizzas",
    "name": "Pizzas",
    "desc": "Massa fina em quatro tamanhos, do Mini ao Party.",
-   "photo": "img/CrpousalImagePizza.webp",
+   "photo": "img/unsplash/pizza-fatias.jpg",
    "focus": {
     "x": 50,
     "y": 50
@@ -119,7 +119,7 @@ window.DHIMANS_DEFAULT = {
    "id": "cremosas",
    "name": "Pizzas com Catupiry",
    "desc": "As nossas pizzas com queijo cremoso Catupiry.",
-   "photo": "img/Productimg1.webp",
+   "photo": "img/unsplash/pizza-queijo.jpg",
    "focus": {
     "x": 50,
     "y": 50
@@ -129,30 +129,30 @@ window.DHIMANS_DEFAULT = {
    "id": "kebabs",
    "name": "Kebabs",
    "desc": "Em pão pita, durum ou no prato. Com menu a partir de 5,60 €.",
-   "photo": "img/productimg2.webp",
+   "photo": "img/unsplash/kebab-pita.jpg",
    "focus": {
     "x": 50,
-    "y": 45
+    "y": 50
    }
   },
   {
    "id": "vegetariano",
    "name": "Vegetariano",
    "desc": "Falafel feito por nós, sem carne.",
-   "photo": "img/GalleryImage6.1.webp",
+   "photo": "img/unsplash/falafel-prato.jpg",
    "focus": {
     "x": 50,
-    "y": 55
+    "y": 50
    }
   },
   {
    "id": "petiscos",
    "name": "Petiscos",
    "desc": "Samosas, seekh kebab, asas e batata para partilhar.",
-   "photo": "img/GalleryImage3.webp",
+   "photo": "img/unsplash/asas-frango.jpg",
    "focus": {
-    "x": 45,
-    "y": 60
+    "x": 50,
+    "y": 50
    }
   },
   {
@@ -549,12 +549,12 @@ window.DHIMANS_DEFAULT = {
     }
    ],
    "available": true,
-   "photo": "img/servicesiamge1.webp",
+   "photo": "img/unsplash/pizza-frango.jpg",
    "veg": false,
    "tag": "Da casa",
    "focus": {
-    "x": 45,
-    "y": 35
+    "x": 50,
+    "y": 50
    }
   },
   {
@@ -737,7 +737,7 @@ window.DHIMANS_DEFAULT = {
     }
    ],
    "available": true,
-   "photo": "img/Productimg1.webp",
+   "photo": "img/unsplash/pizza-tabua.jpg",
    "veg": false,
    "tag": "Da casa",
    "focus": {
@@ -821,12 +821,12 @@ window.DHIMANS_DEFAULT = {
     }
    ],
    "available": true,
-   "photo": "img/aboutus1.webp",
+   "photo": "img/unsplash/pizza-laranja.jpg",
    "veg": false,
    "tag": "Da casa",
    "focus": {
     "x": 50,
-    "y": 45
+    "y": 50
    }
   },
   {
@@ -1529,12 +1529,12 @@ window.DHIMANS_DEFAULT = {
     }
    ],
    "available": true,
-   "photo": "img/GalleryImage1.webp",
+   "photo": "img/unsplash/durum.jpg",
    "veg": false,
    "tag": "",
    "focus": {
-    "x": 45,
-    "y": 55
+    "x": 50,
+    "y": 50
    }
   },
   {
@@ -1701,12 +1701,12 @@ window.DHIMANS_DEFAULT = {
     }
    ],
    "available": true,
-   "photo": "img/GalleryImage6.1.webp",
+   "photo": "img/unsplash/falafel-taca.jpg",
    "veg": true,
    "tag": "",
    "focus": {
     "x": 50,
-    "y": 55
+    "y": 50
    }
   },
   {
@@ -2079,7 +2079,7 @@ window.DHIMANS_DEFAULT = {
   }
  ],
  "hero": {
-  "image": "img/Crousalkebabimage1.webp",
+  "image": "img/unsplash/pizza-napolitana.jpg",
   "focus": {
    "x": 50,
    "y": 50

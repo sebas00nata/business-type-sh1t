@@ -33,10 +33,58 @@
     sans: { letra: '"Big Shoulders Display", "Arial Narrow", sans-serif', peso: 800, escala: 1 },
     serifa: { letra: '"Source Serif 4", Georgia, serif', peso: 600, escala: 0.68 }
   };
+  // Luminância relativa (WCAG) de uma cor #RRGGBB
+  function luminancia(hex) {
+    var h = (hex || "").replace("#", "");
+    if (h.length === 3) h = h.replace(/./g, "$&$&");
+    return [0, 2, 4].reduce(function (soma, i, k) {
+      var v = parseInt(h.substr(i, 2), 16) / 255;
+      v = v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      return soma + v * [0.2126, 0.7152, 0.0722][k];
+    }, 0) || 0;
+  }
+  function contraste(a, b) {
+    var x = luminancia(a), y = luminancia(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  // Escurece uma cor (mistura com preto) até ter contraste de texto (4,5:1) com o fundo
+  function escurecer(hex, fundo) {
+    var h = hex.replace("#", ""), f = 1;
+    if (h.length === 3) h = h.replace(/./g, "$&$&");
+    var rgb = [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); });
+    var cor = hex;
+    while (contraste(cor, fundo) < 4.5 && f > 0.1) {
+      f -= 0.05;
+      cor = "#" + rgb.map(function (v) { return ("0" + Math.round(v * f).toString(16)).slice(-2); }).join("");
+    }
+    return cor;
+  }
+
+  // Estilos do site (escolhidos no Aspeto): a composição muda em estilos.css via <html data-estilo>
+  var ESTILOS = ["montra", "noite", "mesa"];
+  // "À mesa" usa outra letra nos títulos: carrega-se só quando o estilo é escolhido
+  var TITULO_MESA = { letra: '"Bricolage Grotesque", "Arial Narrow", sans-serif', peso: 800, escala: 0.94 };
+  function carregarLetraMesa() {
+    if (document.getElementById("letra-mesa")) return;
+    var l = document.createElement("link");
+    l.id = "letra-mesa";
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&display=swap";
+    document.head.appendChild(l);
+  }
+
   function tema() {
     var t = D().theme, r = document.documentElement.style;
+    var estilo = ESTILOS.indexOf(t.estilo) >= 0 ? t.estilo : "montra";
+    document.documentElement.dataset.estilo = estilo;
     var ti = TITULOS[t.letra] || TITULOS.sans;
+    if (estilo === "mesa" && t.letra !== "serifa") { ti = TITULO_MESA; carregarLetraMesa(); }
     r.setProperty("--destaque", t.destaque);
+    // Texto por cima do destaque: o que tiver mais contraste (escuro em amarelo, branco em castanho)
+    r.setProperty("--destaque-texto", contraste(t.destaque, "#FFFFFF") >= contraste(t.destaque, "#1D1C1A") ? "#FFFFFF" : "#1D1C1A");
+    r.setProperty("--destaque-tinta", escurecer(t.destaque, t.fundo));
+    // Hover: escurece um pouco as cores claras (amarelo) e clareia as escuras (castanho, preto)
+    r.setProperty("--destaque-hover", luminancia(t.destaque) > 0.3 ? "brightness(.94)" : "brightness(1.15)");
     r.setProperty("--fundo", t.fundo);
     r.setProperty("--raio", t.cantos === "suaves" ? "10px" : "2px");
     r.setProperty("--letra", LETRAS[t.letra] || LETRAS.sans);
@@ -44,7 +92,7 @@
     r.setProperty("--titulo-peso", ti.peso);
     r.setProperty("--titulo-escala", ti.escala);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.content = t.fundo;
+    if (m) m.content = estilo === "noite" ? "#16120F" : t.fundo;
   }
 
   /* ---------- Textos editáveis (data-ed) ---------- */
@@ -68,6 +116,9 @@
     var e = $("estado");
     e.textContent = st.text;
     e.classList.toggle("aberto", st.open);
+    // O mesmo estado, em ponto grande na abertura (só aparece no estilo "Noite")
+    $("estado-abertura").textContent = st.text;
+    $("estado-abertura").classList.toggle("aberto", st.open);
     $("tel-topo").href = $("tel-abertura").href = "tel:" + B.phone;
     $("tel-topo").textContent = B.phoneDisplay;
     $("tel-abertura").textContent = "Ou liga " + B.phoneDisplay;
@@ -115,8 +166,81 @@
       .replace('loading="lazy"', 'loading="eager" fetchpriority="high"') : "";
     $("capa").innerHTML = site.editar
       ? fotoEditavel("capa", foto, tem ? "Trocar foto de capa" : "Adicionar foto de capa", tem ? "" : "vazia")
-      : foto;
+      : foto + talao();
+    mosaico();
   }
+
+  // Preço mais baixo de uma lista de pratos (para "desde 4,50 €")
+  function minimo(its) {
+    var ps = [];
+    its.forEach(function (i) { i.variants.forEach(function (v) { ps.push(v.price); }); });
+    return ps.length ? Math.min.apply(null, ps) : null;
+  }
+
+  // Estilo "Noite": um talão de papel por cima da capa, com o primeiro kebab da ementa e os seus preços
+  function talao() {
+    var it = D().items.find(function (i) { return i.cat === "kebabs" && i.available && i.variants.length; }) ||
+      D().items.find(function (i) { return i.available && i.variants.length; });
+    if (!it) return "";
+    var cat = D().categories.find(function (c) { return c.id === it.cat; });
+    return '<div class="talao" aria-hidden="true"><span class="talao-cat">' + esc(cat ? cat.name : "") + "</span>" +
+      "<strong>" + esc(nomeCompleto(it)) + "</strong>" +
+      it.variants.slice(0, 2).map(function (v) {
+        return '<span class="talao-linha"><span>' + esc(cabeca(v.label).cabeca || "Preço") + "</span><span>" + S.euro(v.price) + "</span></span>";
+      }).join("") + "</div>";
+  }
+
+  // Estilo "À mesa": duas fotos de secções da ementa ao lado da capa, com o preço mais baixo de cada uma
+  function mosaico() {
+    var capaImg = (D().hero || {}).image;
+    var cats = D().categories.filter(function (c) {
+      return c.photo && c.photo !== capaImg && D().items.some(function (i) { return i.cat === c.id; });
+    });
+    // De preferência secções que não sejam pizzas: a capa já costuma ser uma pizza
+    cats.sort(function (a, b) { return (/pizza|catupiry/i.test(a.name) ? 1 : 0) - (/pizza|catupiry/i.test(b.name) ? 1 : 0); });
+    $("mosaico").innerHTML = cats.slice(0, 2).map(function (c) {
+      var p = minimo(D().items.filter(function (i) { return i.cat === c.id; }));
+      return '<a class="mosaico-item" href="#c-' + c.id + '">' + img(c.photo, c.focus, "", c.name, "mosaico-img") +
+        '<span class="mosaico-rotulo">' + esc(c.name) + (p != null ? " desde " + S.euro(p) : "") + "</span></a>";
+    }).join("");
+  }
+
+  /* ---------- Estilo "À mesa": as pizzas desenhadas à escala ---------- */
+  site.sabor = null;
+  function tamanhos() {
+    var sec = $("tamanhos");
+    var mesa = document.documentElement.dataset.estilo === "mesa";
+    // A secção cujos tamanhos dizem "cm" (as pizzas)
+    var cat = D().categories.find(function (c) {
+      var it = D().items.find(function (i) { return i.cat === c.id && i.variants.length > 1; });
+      return it && it.variants.every(function (v) { return /\d+\s*cm/i.test(v.label); });
+    });
+    sec.hidden = !mesa || !cat;
+    if (sec.hidden) return;
+    var its = D().items.filter(function (i) { return i.cat === cat.id && i.available && i.variants.length > 1; }).slice(0, 4);
+    if (!its.length) { sec.hidden = true; return; }
+    var atual = its.find(function (i) { return i.id === site.sabor; }) || its[0];
+    var cols = colunas(its);
+    $("tamanhos-titulo").textContent = "Do " + cols[0].cabeca + " ao " + cols[cols.length - 1].cabeca;
+    $("sabores").innerHTML = its.map(function (i) {
+      return '<button type="button" data-sabor="' + i.id + '" aria-pressed="' + (i === atual) + '">' + esc(i.name) + "</button>";
+    }).join("");
+    $("discos").innerHTML = cols.map(function (k) {
+      var v = atual.variants.find(function (x) { return cabeca(x.label).cabeca === k.cabeca; });
+      var cm = parseFloat((/(\d+(?:[.,]\d+)?)\s*cm/i.exec(k.label) || [])[1]) || 30;
+      return '<div class="disco-item"><div class="disco" style="--d:' + cm + '" aria-hidden="true"></div>' +
+        '<p><strong>' + esc(k.cabeca) + "</strong><span>" + cm + " cm</span>" +
+        (v ? '<span class="disco-preco">' + S.euro(v.price) + "</span>" : "") + "</p></div>";
+    }).join("");
+  }
+  $("sabores").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sabor]");
+    if (!b) return;
+    site.sabor = b.dataset.sabor;
+    tamanhos();
+    var nova = $("sabores").querySelector('[data-sabor="' + site.sabor + '"]');
+    if (nova) nova.focus();
+  });
 
   /* ---------- Da casa ---------- */
   function nomeCompleto(it) {
@@ -377,6 +501,7 @@
     logo();
     capa();
     casa();
+    tamanhos();
     ementa();
     horario();
     atualizarPedido();
@@ -386,12 +511,15 @@
   /* ---------- Entrada: o estore sobe e o título entra palavra a palavra ---------- */
   function entrada() {
     var html = document.documentElement;
-    if (!window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var reduzir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var h = $("titulo"), i = 0;
-    h.innerHTML = h.textContent.trim().split(/\s+/).map(function (p) {
-      return '<span class="pal"><span style="--i:' + (i++) + '">' + esc(p) + "</span></span>";
-    }).join(" ");
-    // Espera pela letra dos títulos e pela foto de capa (no máximo 0,9 s),
+    // Com "reduzir movimento" o CSS faz só um fade curto; o título fica inteiro
+    if (!reduzir) {
+      h.innerHTML = h.textContent.trim().split(/\s+/).map(function (p) {
+        return '<span class="pal"><span style="--i:' + (i++) + '">' + esc(p) + "</span></span>";
+      }).join(" ");
+    }
+    // Espera pela letra dos títulos e pela foto de capa (no máximo 0,6 s),
     // para o título não mudar de forma a meio e o estore não subir sobre um espaço vazio
     html.classList.add("entrada-espera");
     var comecou = false;
@@ -412,7 +540,7 @@
       foto.addEventListener("error", ok);
     });
     Promise.all([letra, imagem]).then(comecar);
-    setTimeout(comecar, 900);
+    setTimeout(comecar, 600);
   }
 
   /* ---------- Arranque ---------- */

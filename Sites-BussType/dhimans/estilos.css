@@ -1,0 +1,253 @@
+/* Dhiman's — os três estilos do site, escolhidos pelo dono em Aspeto (painel).
+   app.js põe o estilo em <html data-estilo="montra|noite|mesa">.
+   "montra" é o site base (styles.css): aqui só estão as diferenças de "noite" e "mesa". */
+
+.skip:focus { color: #1D1C1A; }
+
+/* =====================================================================
+   NOITE NO BALCÃO — fundo escuro, o espeto em grande, um talão de preço
+   ===================================================================== */
+html[data-estilo="noite"] {
+  --noite: #16120F;
+  --noite-2: #221C18;
+  --tinta: #F1ECE4;
+  --texto2: #CFC8BD;
+  --suave: #A39C91;
+  --fraco: #8F887D;
+  --linha: rgba(241, 236, 228, .16);
+  --linha2: rgba(241, 236, 228, .10);
+  --branco: #F7F3EC;
+  --foto: #2A2420;
+}
+html[data-estilo="noite"] body { background: var(--noite); }
+html[data-estilo="noite"] .aviso { background: var(--destaque); color: var(--destaque-texto); }
+html[data-estilo="noite"] .topo { border-bottom-color: transparent; }
+
+/* Botões em cápsula */
+html[data-estilo="noite"] .btn,
+html[data-estilo="noite"] .btn-pedir { border-radius: 999px; }
+html[data-estilo="noite"] .btn-linha { box-shadow: inset 0 0 0 1.5px rgba(241, 236, 228, .5); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-estilo="noite"] .btn-linha:hover { background: rgba(241, 236, 228, .08); }
+}
+
+/* Abertura: texto à esquerda, o espeto alto à direita */
+html[data-estilo="noite"] .abertura { padding-top: 24px; }
+html[data-estilo="noite"] .abertura-grid { align-items: stretch; gap: 32px 64px; }
+html[data-estilo="noite"] .abertura-txt { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 24px; }
+html[data-estilo="noite"] h1 { font-size: calc(clamp(56px, 21cqi, 128px) * var(--titulo-escala)); line-height: .86; }
+html[data-estilo="noite"] .estado-abertura {
+  display: inline-flex; align-items: center; gap: 10px; align-self: flex-start;
+  margin: 0 0 28px; padding: 8px 14px; border: 1px solid var(--linha); border-radius: 999px;
+  font-size: 14px; color: var(--texto2);
+}
+html[data-estilo="noite"] .estado-abertura::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--fechado); flex: none;
+}
+html[data-estilo="noite"] .estado-abertura.aberto::before { background: var(--aberto); }
+html[data-estilo="noite"] .estado-abertura:empty { display: none; }
+html[data-estilo="noite"] .capa { height: clamp(400px, 50vw, 680px); border-radius: 20px; }
+/* Sem estore: o pseudo-elemento passa a ser a sombra que deixa ler o talão */
+html[data-estilo="noite"] .capa::after {
+  transform: none; animation: none;
+  background: linear-gradient(to top, rgba(22, 18, 15, .78), rgba(22, 18, 15, 0) 50%);
+}
+html[data-estilo="noite"] .talao {
+  display: block; position: absolute; left: 24px; bottom: 24px; z-index: 2;
+  width: min(270px, calc(100% - 48px)); padding: 16px 18px 14px;
+  background: #F7F3EC; color: #16120F; border-radius: 6px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .35); transform: rotate(-2deg);
+}
+html[data-estilo="noite"] .talao-cat { display: block; font-size: 13px; color: #6A6862; }
+html[data-estilo="noite"] .talao strong {
+  display: block; margin: 2px 0 10px; font-family: var(--titulo); font-weight: var(--titulo-peso);
+  font-size: 26px; line-height: 1;
+}
+html[data-estilo="noite"] .talao-linha { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; font-size: 15px; }
+html[data-estilo="noite"] .talao-linha:first-of-type { padding-top: 9px; border-top: 1px dashed #BDB7AC; }
+html[data-estilo="noite"] .factos { border-top-color: var(--linha); border-bottom-color: var(--linha); }
+html[data-estilo="noite"] .factos > div + div { border-left-color: var(--linha); }
+
+/* Da casa: fotos grandes com o nome e o preço por cima */
+html[data-estilo="noite"]:not(.modo-editar) .casa {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: 270px; gap: 18px;
+}
+html[data-estilo="noite"]:not(.modo-editar) .casa-item {
+  position: relative; display: block; border-radius: 18px; overflow: hidden; background: var(--noite-2); padding: 0; border: 0;
+}
+html[data-estilo="noite"]:not(.modo-editar) .casa-item:first-child { grid-row: span 2; }
+html[data-estilo="noite"]:not(.modo-editar) .casa-item:nth-child(4) { grid-column: span 2; }
+html[data-estilo="noite"]:not(.modo-editar) .casa-item:nth-child(3):last-child { grid-row: span 2; }
+html[data-estilo="noite"]:not(.modo-editar) .casa-foto {
+  position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0;
+  transition: transform .5s var(--ease-out);
+}
+html[data-estilo="noite"]:not(.modo-editar) .casa-item > span {
+  position: absolute; inset: auto 0 0 0; padding: 70px 22px 20px;
+  background: linear-gradient(to top, rgba(22, 18, 15, .92), rgba(22, 18, 15, 0));
+}
+html[data-estilo="noite"]:not(.modo-editar) .casa-item:first-child strong { font-size: calc(44px * (0.3 + 0.7 * var(--titulo-escala))); }
+html[data-estilo="noite"]:not(.modo-editar) .casa-item:not(:first-child) .casa-desc { display: none; }
+html[data-estilo="noite"] .casa-preco { border-radius: 999px; padding: 4px 11px; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-estilo="noite"] .casa-item:hover .casa-foto { transform: scale(1.03); }
+  html[data-estilo="noite"] .casa-item:hover strong { text-decoration: none; }
+}
+@media (max-width: 760px) {
+  html[data-estilo="noite"]:not(.modo-editar) .casa { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 200px; }
+  html[data-estilo="noite"]:not(.modo-editar) .casa-item:first-child { grid-column: span 2; grid-row: span 1; height: 300px; }
+  html[data-estilo="noite"]:not(.modo-editar) .casa-item:nth-child(4) { grid-column: span 2; }
+  html[data-estilo="noite"]:not(.modo-editar) .casa-item:nth-child(3):last-child { grid-row: span 1; }
+}
+
+/* A ementa num painel claro, como uma carta em papel */
+html[data-estilo="noite"] .ementa {
+  --tinta: #1D1C1A; --texto2: #4D4B46; --suave: #6A6862; --fraco: #8A8780;
+  --linha: #DEDBD5; --linha2: #ECEAE5; --branco: #FFFFFF; --foto: #E4E2DD;
+  background: #F7F3EC; color: var(--tinta); border-radius: 28px;
+  padding: 88px clamp(20px, 4vw, 56px) 96px; margin-top: 96px; margin-bottom: 96px;
+}
+html[data-estilo="noite"] .ementa .indice { background: #F7F3EC; }
+html[data-estilo="noite"] .sec-foto { border-radius: 14px; }
+
+/* Onde estamos e rodapé, no mesmo escuro da página */
+html[data-estilo="noite"] .onde, html[data-estilo="noite"] .rodape { background: var(--noite); }
+html[data-estilo="noite"] .onde { border-top: 1px solid var(--linha); }
+html[data-estilo="noite"] .morada {
+  font-family: var(--titulo); font-weight: var(--titulo-peso);
+  font-size: calc(clamp(32px, 4vw, 48px) * (0.3 + 0.7 * var(--titulo-escala))); line-height: 1; max-width: 18ch;
+}
+html[data-estilo="noite"] .barra { background: var(--noite); border-top-color: var(--linha); }
+html[data-estilo="noite"] .barra-btn { border-radius: 999px; }
+@media (max-width: 640px) {
+  html[data-estilo="noite"] .capa { height: 380px; }
+}
+
+/* Entrada própria: o espeto aproxima-se e o talão cai em cima da foto */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-estilo="noite"] .entrada .estado-abertura { animation: aparece .5s var(--ease-out) .1s both; }
+  html[data-estilo="noite"] .entrada .talao { animation: talao-cai .9s var(--ease-out) 1s both; }
+}
+@keyframes talao-cai {
+  from { opacity: 0; transform: translateY(24px) rotate(-5deg); }
+  to { opacity: 1; transform: rotate(-2deg); }
+}
+
+/* =====================================================================
+   À MESA — claro, fotografia em mosaico, as pizzas à escala
+   ===================================================================== */
+html[data-estilo="mesa"] { --linha: #ECEAE5; --linha2: #F1EFEA; --foto: #F3F1EC; --cartao: #F3F1EC; }
+html[data-estilo="mesa"] h1,
+html[data-estilo="mesa"] h2,
+html[data-estilo="mesa"] .sec h3,
+html[data-estilo="mesa"] .casa-item strong,
+html[data-estilo="mesa"] .marca a,
+html[data-estilo="mesa"] .disco-item strong { font-variation-settings: "wdth" 80; letter-spacing: -0.03em; }
+html[data-estilo="mesa"] .topo { border-bottom-color: transparent; }
+html[data-estilo="mesa"] .btn, html[data-estilo="mesa"] .btn-pedir, html[data-estilo="mesa"] .barra-btn { border-radius: 14px; }
+html[data-estilo="mesa"] .btn-linha { box-shadow: none; background: var(--cartao); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-estilo="mesa"] .btn-linha:hover { background: #EAE7E0; }
+}
+
+/* Abertura: texto à esquerda, mosaico de três fotos à direita */
+html[data-estilo="mesa"] .abertura { padding-top: 16px; }
+html[data-estilo="mesa"] .abertura-grid { align-items: stretch; gap: 32px 48px; }
+html[data-estilo="mesa"] .abertura-txt { display: flex; flex-direction: column; justify-content: center; }
+html[data-estilo="mesa"] h1 { line-height: .9; }
+html[data-estilo="mesa"] .capa { height: clamp(260px, 28vw, 380px); border-radius: 24px; }
+html[data-estilo="mesa"] .capa::after { display: none; }
+html[data-estilo="mesa"] .mosaico { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+html[data-estilo="mesa"] .mosaico:empty { display: none; }
+html[data-estilo="mesa"] .mosaico-item {
+  position: relative; display: block; height: clamp(170px, 18vw, 250px); border-radius: 22px; overflow: hidden;
+  background: var(--foto); text-decoration: none;
+}
+html[data-estilo="mesa"] .mosaico-img {
+  width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s var(--ease-out);
+}
+html[data-estilo="mesa"] .mosaico-rotulo {
+  position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px);
+  padding: 7px 12px; background: #FFFFFF; color: #1D1C1A; border-radius: 12px; font-size: 15px; font-weight: 650;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-estilo="mesa"] .mosaico-item:hover .mosaico-img { transform: scale(1.03); }
+}
+html[data-estilo="mesa"] .factos { border-top: 1px solid var(--linha); }
+
+/* Da casa: fotos verticais, preço em vermelho por baixo do nome */
+html[data-estilo="mesa"] .casa { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 20px; }
+html[data-estilo="mesa"] .casa-foto { aspect-ratio: 4 / 5; border-radius: 22px; }
+html[data-estilo="mesa"] .casa-preco { background: none; padding: 0; color: var(--destaque-tinta); font-size: 16px; font-weight: 700; }
+html[data-estilo="mesa"] .casa-item:not(:has(.casa-foto)) { border-top: 0; padding-top: 0; }
+@media (max-width: 900px) {
+  html[data-estilo="mesa"] .casa { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Do Mini ao Party: os tamanhos desenhados à escala, com o sabor à escolha */
+.tamanhos { --k: 6px; background: #F3F1EC; padding: 96px 0 104px; margin-top: 88px; }
+.tamanhos-cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; }
+.tamanhos h2 { font-size: calc(64px * var(--titulo-escala)); line-height: .9; }
+.tamanhos-cab p { margin: 12px 0 0; max-width: 44ch; font-size: 17px; color: var(--texto2); }
+.sabores { display: flex; flex-wrap: wrap; gap: 8px; }
+.sabores button {
+  min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #FFFFFF; color: #1D1C1A;
+  font-weight: 650; cursor: pointer; transition: background-color .15s ease, color .15s ease, transform .16s var(--ease-out);
+}
+.sabores button[aria-pressed="true"] { background: #1D1C1A; color: #FFFFFF; }
+.sabores button:active { transform: scale(.97); }
+.discos { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px 24px; margin-top: 56px; }
+.disco-item { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.disco {
+  width: calc(var(--d) * var(--k)); height: calc(var(--d) * var(--k)); border-radius: 50%;
+  background: radial-gradient(circle, #D9472B 0 62%, #E8B04A 63% 100%);
+  box-shadow: inset 0 0 0 6px rgba(0, 0, 0, .06);
+}
+.disco-item p { margin: 0; text-align: center; }
+.disco-item strong {
+  display: block; font-family: var(--titulo); font-weight: var(--titulo-peso);
+  font-size: calc(30px * (0.3 + 0.7 * var(--titulo-escala))); line-height: 1;
+}
+.disco-item span { display: block; color: var(--suave); }
+.disco-item .disco-preco {
+  display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 10px;
+  background: #FFFFFF; color: #1D1C1A; font-weight: 700; font-size: 18px;
+}
+@media (max-width: 1100px) { .tamanhos { --k: 4.4px; } }
+@media (max-width: 760px) {
+  .tamanhos { --k: 2.7px; padding: 56px 0 64px; margin-top: 64px; }
+  .tamanhos h2 { font-size: calc(46px * var(--titulo-escala)); }
+  .discos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: center; }
+}
+
+/* A ementa e as fotos das secções com cantos redondos */
+html[data-estilo="mesa"] .sec-foto { border-radius: 22px; }
+
+/* Onde estamos: um cartão na cor de destaque, com o horário num cartão branco */
+html[data-estilo="mesa"] .onde { background: none; color: inherit; }
+html[data-estilo="mesa"] .onde-in {
+  background: var(--destaque); color: var(--destaque-texto); border-radius: 32px;
+  padding: 64px clamp(20px, 5vw, 64px); margin-bottom: 40px;
+}
+html[data-estilo="mesa"] .onde h2 { color: inherit; }
+html[data-estilo="mesa"] .links a { text-decoration-color: currentColor; }
+html[data-estilo="mesa"] .onde :focus-visible { outline-color: currentColor; }
+html[data-estilo="mesa"] .horario-bloco { background: #FFFFFF; color: #1D1C1A; border-radius: 20px; padding: 22px 26px; }
+html[data-estilo="mesa"] .horario-bloco h3 { color: #6A6862; }
+html[data-estilo="mesa"] .horario td { border-bottom-color: #ECEAE5; }
+html[data-estilo="mesa"] .horario tr.hoje td { color: #1D1C1A; }
+html[data-estilo="mesa"] .horario tr.hoje td:first-child { box-shadow: inset 3px 0 0 var(--destaque); }
+html[data-estilo="mesa"] .horario tr.fechado { color: #8A8780; }
+html[data-estilo="mesa"] .rodape { background: none; }
+html[data-estilo="mesa"] .rodape-in { border-top-color: var(--linha); color: var(--suave); }
+html[data-estilo="mesa"] .rodape-in a { color: var(--texto2); }
+html[data-estilo="mesa"] .rodape :focus-visible { outline-color: var(--tinta); }
+@media (max-width: 640px) {
+  html[data-estilo="mesa"] .onde-in { border-radius: 26px; padding: 40px 20px; margin: 0 12px 32px; }
+}
+
+/* Entrada própria: as fotos do mosaico chegam uma a uma */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-estilo="mesa"] .entrada .mosaico-item { animation: texto-entra .8s var(--ease-out) .35s both; }
+  html[data-estilo="mesa"] .entrada .mosaico-item:nth-child(2) { animation-delay: .45s; }
+}

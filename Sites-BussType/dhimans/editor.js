@@ -321,10 +321,22 @@
   }
 
   /* ---------- Aspeto ---------- */
-  var CORES = [["Castanho", "#6B4A36"], ["Verde", "#3F5A4C"], ["Azul", "#3B4C6B"], ["Vinho", "#7A2E36"], ["Preto", "#1D1C1A"]];
+  var CORES = [["Amarelo do logótipo", "#F2C41B"], ["Castanho", "#6B4A36"], ["Verde", "#3F5A4C"], ["Azul", "#3B4C6B"], ["Vinho", "#7A2E36"], ["Preto", "#1D1C1A"]];
   var FUNDOS = [["Papel", "#F5F4F1"], ["Branco", "#FFFFFF"], ["Pedra", "#EEEDE9"], ["Areia", "#F3EFE7"]];
+  // Os três estilos do site. Escolher um também põe a cor e o fundo que lhe ficam bem (o dono pode mudar a seguir)
+  var ESTILOS_SITE = [
+    { id: "montra", nome: "Montra", desc: "Quadro de preços amarelo e estore sobre a foto.", destaque: "#F2C41B", fundo: "#F5F4F1", amostra: ["#F2C41B", "#1D1C1A", "#F5F4F1"] },
+    { id: "noite", nome: "Noite", desc: "Fundo escuro, foto em grande e talão de preço.", destaque: "#F2C41B", fundo: "#F5F4F1", amostra: ["#16120F", "#F2C41B", "#F7F3EC"] },
+    { id: "mesa", nome: "À mesa", desc: "Claro, mosaico de fotos e pizzas à escala.", destaque: "#B8321C", fundo: "#FFFFFF", amostra: ["#FFFFFF", "#B8321C", "#F3F1EC"] }
+  ];
   function folhaAspeto() {
     var t = D().theme;
+    var estiloAtual = t.estilo || "montra";
+    var estilos = '<div class="ed-site-estilos" role="group" aria-label="Estilo do site">' + ESTILOS_SITE.map(function (e) {
+      return '<button type="button" class="ed-site-estilo" data-estilo="' + e.id + '" aria-pressed="' + (estiloAtual === e.id) + '">' +
+        '<span class="ed-site-amostra" aria-hidden="true">' + e.amostra.map(function (c) { return '<span style="background:' + c + '"></span>'; }).join("") + "</span>" +
+        "<strong>" + e.nome + '</strong><span class="ed-site-desc">' + e.desc + "</span></button>";
+    }).join("") + "</div>";
     var bolas = function (lista, chave) {
       return lista.map(function (c) {
         return '<button type="button" class="ed-bola" data-k="' + chave + '" data-v="' + c[1] + '" aria-pressed="' + (t[chave].toLowerCase() === c[1].toLowerCase()) +
@@ -338,6 +350,7 @@
     };
     abrirFolha("Aspeto",
       '<p class="ed-nota">Muda já no site, por trás desta janela.</p>' +
+      '<p class="ed-rotulo">Estilo do site</p>' + estilos +
       '<p class="ed-rotulo">Cor de destaque</p><div class="ed-bolas">' + bolas(CORES, "destaque") +
         '<label class="ed-bola ed-bola-outra" title="Outra cor"><span class="ed-oculto">Outra cor</span><input type="color" id="ed-cor-outra" value="' + t.destaque + '"></label></div>' +
       '<p class="ed-rotulo">Fundo</p><div class="ed-bolas">' + bolas(FUNDOS, "fundo") + "</div>" +
@@ -345,6 +358,24 @@
       '<p class="ed-rotulo">Tipo de letra</p>' + seg("letra", [["sans", "Sem serifa", '"Schibsted Grotesk",sans-serif'], ["serifa", "Com serifa", '"Source Serif 4",serif']]),
       function (raiz) {
         raiz.addEventListener("click", function (e) {
+          var est = e.target.closest("[data-estilo]");
+          if (est) {
+            var escolhido = ESTILOS_SITE.find(function (x) { return x.id === est.dataset.estilo; });
+            alterar(function () {
+              D().theme.estilo = escolhido.id;
+              D().theme.destaque = escolhido.destaque;
+              D().theme.fundo = escolhido.fundo;
+            });
+            // Marca o estilo escolhido e as cores que ele pôs, sem fechar a janela
+            raiz.querySelectorAll("[data-estilo]").forEach(function (x) { x.setAttribute("aria-pressed", x === est); });
+            ["destaque", "fundo"].forEach(function (k) {
+              raiz.querySelectorAll('[data-k="' + k + '"]').forEach(function (x) {
+                x.setAttribute("aria-pressed", x.dataset.v.toLowerCase() === escolhido[k].toLowerCase());
+              });
+            });
+            raiz.querySelector("#ed-cor-outra").value = escolhido.destaque;
+            return;
+          }
           var b = e.target.closest("[data-k]");
           if (!b) return;
           alterar(function () { D().theme[b.dataset.k] = b.dataset.v; });
